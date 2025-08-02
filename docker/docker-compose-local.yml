@@ -1,0 +1,55 @@
+version: '3.8'
+
+networks:
+  sabiuz-network:
+    driver: bridge
+
+volumes:
+  postgres-sabiuz-volume:
+  
+services:
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: pgadmin-sabiuz
+    restart: always
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@example.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "5050:80"
+    networks:
+      - sabiuz-network
+  postgres:
+    image: postgres:latest
+    container_name: postgres-sabiuz-db
+    restart: always
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: Sistema@2024
+      POSTGRES_DB: db_local
+    ports:
+      - "5432:5432"
+    networks:
+      - sabiuz-network
+    volumes:
+      - postgres-sabiuz-volume:/var/lib/postgresql/data
+   
+  api:
+    container_name: api-sabiuz
+    build: 
+        context: ../src
+        dockerfile: ./services/Sabiuz.Api/Dockerfile      
+    restart: always  
+    ports:
+        - "5132:5132"  
+    networks:
+      - sabiuz-network                     
+    environment: 
+        ASPNETCORE_ENVIRONMENT: Docker
+        ASPNETCORE_URLS: http://+:5132
+        CUSTOMCONNSTR_DefaultConnection: "Server=postgres;Port=5432;Database=db_local;Username=admin;Password=Sistema@2024;Include Error Detail=true;"
+        AppSettings__DatabaseType: PostgreSql           
+    depends_on:
+        - pgadmin
+        - postgres
+  

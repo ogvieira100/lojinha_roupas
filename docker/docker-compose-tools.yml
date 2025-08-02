@@ -1,0 +1,38 @@
+version: '3.8'
+
+networks:
+  system-network:
+    driver: bridge
+
+volumes:
+  postgres-system-volume:
+  
+services:
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: pgadmin-system
+    restart: always
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@example.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "5050:80"
+    networks:
+      - system-network
+  postgres:
+    image: postgres:latest
+    container_name: postgres-system-db
+    restart: always
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: Sistema@2024
+      POSTGRES_DB: dbSystem
+    ports:
+      - "5432:5432"
+    networks:
+      - system-network
+    volumes:
+      - postgres-system-volume:/var/lib/postgresql/data
+   
+ 
+  
